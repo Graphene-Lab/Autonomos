@@ -1,0 +1,227 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 940 416"
+  width="940"
+  height="416"
+  role="img"
+  aria-label="How an Autonomo works: External Connectors send events into Autonomo on the Cloud, Agent Bridge calls the LLM Provider and executes Tools to act back on External Connectors and notify User Channels, and User replies flow back in as events."
+>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f8fafc;
+      --cloud-fill: #eff6ff;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --tools-fill: #dbeafe;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --cloud-fill: #172554;
+        --fg: #f8fafc;
+        --muted: #94a3b8;
+        --border: #334155;
+        --primary: #60a5fa;
+        --tools-fill: #1e3a8a;
+      }
+    }
+    text {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+  </style>
+
+  <defs>
+    <marker
+      id="arrow-primary"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="7"
+      markerHeight="7"
+      orient="auto-start-reverse"
+    >
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--primary)" />
+    </marker>
+    <marker
+      id="arrow-muted"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="7"
+      markerHeight="7"
+      orient="auto-start-reverse"
+    >
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--muted)" />
+    </marker>
+  </defs>
+
+  <!-- External Connectors Box (left, outside Cloud) -->
+  <g>
+    <rect
+      x="14"
+      y="114"
+      width="184"
+      height="104"
+      rx="14"
+      fill="var(--card)"
+      stroke="var(--border)"
+      stroke-width="1.75"
+    />
+    <text x="106" y="141" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--fg)">External Connectors</text>
+    <text x="106" y="162" text-anchor="middle" font-size="12" fill="var(--muted)">ClickUp / Jira, CRMs,</text>
+    <text x="106" y="179" text-anchor="middle" font-size="12" fill="var(--muted)">ERPs, devices /</text>
+    <text x="106" y="196" text-anchor="middle" font-size="12" fill="var(--muted)">machines</text>
+  </g>
+
+  <!-- Outer boundary: Cloud -->
+  <rect
+    x="228"
+    y="24"
+    width="466"
+    height="264"
+    rx="28"
+    fill="var(--cloud-fill)"
+    fill-opacity="0.45"
+    stroke="var(--primary)"
+    stroke-opacity="0.55"
+    stroke-width="1.75"
+  />
+  <rect
+    x="252"
+    y="11"
+    width="74"
+    height="26"
+    rx="13"
+    fill="var(--bg)"
+    stroke="var(--primary)"
+    stroke-opacity="0.65"
+    stroke-width="1.25"
+  />
+  <text x="289" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="var(--primary)">Cloud</text>
+
+  <!-- Inner boundary: Autonomo -->
+  <rect
+    x="248"
+    y="78"
+    width="212"
+    height="172"
+    rx="20"
+    fill="var(--card)"
+    stroke="var(--border)"
+    stroke-width="1.75"
+  />
+  <rect
+    x="264"
+    y="65"
+    width="96"
+    height="26"
+    rx="13"
+    fill="var(--bg)"
+    stroke="var(--border)"
+    stroke-width="1.25"
+  />
+  <text x="312" y="82" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Autonomo</text>
+
+  <!-- Context Box: "Instruction" + "Activity History" + Current Event -->
+  <g>
+    <rect
+      x="264"
+      y="106"
+      width="180"
+      height="124"
+      rx="14"
+      fill="var(--bg)"
+      stroke="var(--border)"
+      stroke-width="1.5"
+    />
+    <text x="354" y="133" text-anchor="middle" font-size="14" font-weight="500" fill="var(--fg)">"Instruction"</text>
+    <text x="354" y="150" text-anchor="middle" font-size="13" font-weight="600" fill="var(--primary)">+</text>
+    <text x="354" y="168" text-anchor="middle" font-size="14" font-weight="500" fill="var(--fg)">"Activity History"</text>
+    <text x="354" y="185" text-anchor="middle" font-size="13" font-weight="600" fill="var(--primary)">+</text>
+    <text x="354" y="204" text-anchor="middle" font-size="14" font-weight="500" fill="var(--fg)">Current Event</text>
+  </g>
+
+  <!-- Agent Bridge Card with Tools inside -->
+  <g>
+    <rect
+      x="526"
+      y="108"
+      width="148"
+      height="120"
+      rx="16"
+      fill="var(--card)"
+      stroke="var(--primary)"
+      stroke-opacity="0.75"
+      stroke-width="1.75"
+    />
+    <text x="600" y="140" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">Agent Bridge</text>
+
+    <rect
+      x="544"
+      y="160"
+      width="112"
+      height="46"
+      rx="10"
+      fill="var(--tools-fill)"
+      fill-opacity="0.55"
+      stroke="var(--primary)"
+      stroke-width="1.5"
+    />
+    <text x="600" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Tools</text>
+  </g>
+
+  <!-- LLM Provider Box (outside Cloud) -->
+  <g>
+    <rect
+      x="522"
+      y="344"
+      width="156"
+      height="54"
+      rx="14"
+      fill="var(--card)"
+      stroke="var(--border)"
+      stroke-width="1.75"
+    />
+    <text x="600" y="376" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">LLM Provider</text>
+  </g>
+
+  <!-- User Channels Node (right, outside Cloud) -->
+  <g>
+    <circle cx="856" cy="158" r="28" fill="var(--card)" stroke="var(--border)" stroke-width="1.75" />
+    <circle cx="856" cy="150" r="8" fill="none" stroke="var(--fg)" stroke-width="1.8" />
+    <path d="M 841 172 C 841 163, 871 163, 871 172" fill="none" stroke="var(--fg)" stroke-width="1.8" stroke-linecap="round" />
+    <text x="856" y="204" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">User Channels</text>
+    <text x="856" y="222" text-anchor="middle" font-size="12" fill="var(--muted)">Telegram, Web (SSE),</text>
+    <text x="856" y="238" text-anchor="middle" font-size="12" fill="var(--muted)">Agent Bridge / TUI</text>
+  </g>
+
+  <!-- Arrow 1: External Connectors -> Context Box (Events) -->
+  <path d="M 198 166 L 256 166" fill="none" stroke="var(--primary)" stroke-width="1.85" marker-end="url(#arrow-primary)" />
+
+  <!-- Arrow 2: Tools -> External Connectors (Two-Way Actions) -->
+  <path d="M 552 228 L 552 262 Q 552 274 540 274 L 118 274 Q 106 274 106 262 L 106 226" fill="none" stroke="var(--primary)" stroke-width="1.75" marker-end="url(#arrow-primary)" />
+  <text x="330" y="306" text-anchor="middle" font-size="12" fill="var(--muted)">Tool actions (create tasks, reply, update)</text>
+
+  <!-- Arrow 3: Context Box -> Agent Bridge -->
+  <path d="M 444 146 L 518 146" fill="none" stroke="var(--primary)" stroke-width="1.85" marker-end="url(#arrow-primary)" />
+
+  <!-- Arrow 4: Agent Bridge -> Context Box (Result) -->
+  <path d="M 526 186 L 452 186" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-muted)" />
+  <text x="491" y="204" text-anchor="middle" font-size="12" fill="var(--muted)">Result</text>
+
+  <!-- Arrow 5: Agent Bridge <-> LLM Provider -->
+  <path d="M 583 228 L 583 336" fill="none" stroke="var(--muted)" stroke-width="1.75" marker-end="url(#arrow-muted)" />
+  <path d="M 617 344 L 617 236" fill="none" stroke="var(--muted)" stroke-width="1.75" marker-end="url(#arrow-muted)" />
+
+  <!-- Arrow 6: Tools -> User Channels (Notify) -->
+  <path d="M 656 174 L 820 174" fill="none" stroke="var(--primary)" stroke-width="1.85" marker-end="url(#arrow-primary)" />
+  <text x="756" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg)">Notify / report</text>
+
+  <!-- Arrow 7: User Channels -> Context Box (Two-Way Feedback / Commands as Event) -->
+  <path d="M 856 130 L 856 66 Q 856 54 844 54 L 414 54 Q 402 54 402 66 L 402 98" fill="none" stroke="var(--primary)" stroke-width="1.75" marker-end="url(#arrow-primary)" />
+  <text x="628" y="45" text-anchor="middle" font-size="12" fill="var(--muted)">Commands &amp; feedback (as Event)</text>
+</svg>
