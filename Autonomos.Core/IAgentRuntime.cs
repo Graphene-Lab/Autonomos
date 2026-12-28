@@ -31,6 +31,7 @@ public sealed record AgentTurnRequest(
     string Instruction,
     string RollingSummary,
     IReadOnlyList<AutonomoTurn> RecentTurns,
+    IReadOnlyList<ChatMessage> RecentChatMessages,
     IReadOnlyList<IncomingTurnEvent> IncomingEvents,
     IReadOnlyList<string> EnabledToolNames,
     IReadOnlyList<TurnConnection> Connections);
