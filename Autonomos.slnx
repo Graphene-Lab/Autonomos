@@ -4,5 +4,7 @@
     <BuildType Name="Release" />
     <BuildType Name="Test" />
   </Configurations>
+  <Project Path="Autonomos.Application/Autonomos.Application.csproj" />
+  <Project Path="Autonomos.Application.Tests/Autonomos.Application.Tests.csproj" />
   <Project Path="Autonomos.Core/Autonomos.Core.csproj" />
 </Solution>

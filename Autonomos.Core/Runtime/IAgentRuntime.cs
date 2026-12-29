@@ -62,6 +62,7 @@ public sealed record TurnConnection(
 public enum TurnOutcomeStatus
 {
     Succeeded,
+    Skipped,
     TransientError,
     ConnectionNeedsReauth,
     PermanentError
@@ -89,4 +90,17 @@ public sealed record AgentTurnResult(
 
     public static AgentTurnResult PermanentFailure(string error) =>
         new(TurnOutcomeStatus.PermanentError, string.Empty, [], false, Error: error);
+}
+
+/// <summary>
+/// Canonical tool class names for the built-in Autonomo tools provided by the runtime adapter.
+/// Shared in <c>Autonomos.Core</c> so orchestration and runtime adapters stay in sync without
+/// referencing concrete tool classes.
+/// </summary>
+public static class AutonomoBuiltInTools
+{
+    public const string NotifyUser = "NotifyUserTool";
+    public const string GetEvent = "GetEventTool";
+    public const string ScheduleWakeup = "ScheduleWakeupTool";
+    public const string UpdateInstruction = "UpdateInstructionTool";
 }

@@ -21,8 +21,21 @@ public interface IAutonomoTurnRunner
         CancellationToken cancellationToken = default);
 }
 
+public enum TurnOutcomeReason
+{
+    None,
+    AutonomoNotFound,
+    AutonomoPaused,
+    AutonomoStopped,
+    ConnectionNotFound,
+    ConnectionDisabled,
+    ConnectionNeedsReauth,
+    RuntimeError
+}
+
 public sealed record AutonomoTurnResult(
     TurnOutcomeStatus Status,
     AutonomoTurn? Turn = null,
     string? Error = null,
-    string? ExpiredConnectionId = null);
+    string? ExpiredConnectionId = null,
+    TurnOutcomeReason Reason = TurnOutcomeReason.None);
