@@ -16,15 +16,13 @@ An **Autonomo** is not a one-shot chat prompt — it is a persistent, event-driv
 
 ---
 
-## Zero-Trust Foundation on Graphene Cloud
+## Sovereign & Zero-Trust by Design
 
-Autonomos runs natively on **Graphene Cloud** (`TheCloud` / `RouterServer` / `EncryptedMessaging` / `SecureStorage`) and executes agent turns through **`AIOrchestrator` (`AgentHarness`)**.
+Autonomos is an **independent, self-hostable agent server** executing turns through **`AIOrchestrator` (`AgentHarness`)**, with optional native integration into **Graphene Cloud** (`RouterServer` / `EncryptedMessaging` / `SecureStorage`) and **AgentBridge**:
 
-Together with Graphene Cloud and **AgentBridge**, Autonomos provides **a zero-trust foundation for autonomous company operations — keeping your tasks, communications, credentials, and documents under your own sovereignty**:
-
-- **Deploy anywhere:** Run on Graphene Cloud or self-host inside your company's own infrastructure.
-- **Flexible enterprise & sovereign auth:** Sign in with a zero-account **Graphene Cloud** cryptographic identity, or plug directly into your company's existing IAM / SSO (**Keycloak**, OIDC).
-- **Secrets never enter LLM prompts:** Connector credentials and signing keys live encrypted at rest in AES-256 `SecureStorage` and are injected strictly at the C# tool boundary — never exposed in chat transcripts or model context.
+- **Deploy anywhere:** Run standalone on your own server/VPS/on-prem infrastructure, or integrate natively with **Graphene Cloud**.
+- **Flexible enterprise & sovereign auth:** Plug directly into your organization's existing IAM / SSO (**Keycloak**, OIDC), or sign in with a zero-account **Graphene Cloud** cryptographic identity.
+- **Secrets never enter LLM prompts:** Connector credentials and signing keys live encrypted at rest behind a pluggable storage port and are injected strictly at the C# tool boundary — never exposed in chat transcripts or model context.
 
 ---
 
@@ -66,10 +64,10 @@ flowchart LR
     iot["Devices & Factory Machines"]
   end
 
-  subgraph cloud["AutonomoServer (Cloud / On-Prem)"]
+  subgraph srv["AutonomoServer (Standalone Cloud / On-Prem)"]
     gate["Auth and Transport Gate"]
     queue[("Durable Event Queue")]
-    state[("SecureStorage (AES-256): Instruction + Summary + Recent Events")]
+    state[("Pluggable Storage: Config + Memory + Activity Log")]
     worker["Stateless Autonomo Worker"]
     runtime["IAgentRuntime (AIOrchestrator + Scoped Tools)"]
   end
@@ -82,23 +80,30 @@ flowchart LR
 
   llm["LLM Provider (Local or Cloud)"]
 
-  ext -->|"Webhooks / Cursor Polls / Router"| queue
+  ext -->|"Webhooks / Cursor Polls / Streams"| queue
   usr -->|"Commands & Feedback"| gate
   gate --> queue
   queue --> worker
   state <--> worker
-  worker -->|"Instruction + History + Event"| runtime
+  worker -->|"Instruction + Memory + Chat + Events"| runtime
   runtime <--> llm
   runtime -->|"Tool Actions (API / Router)"| ext
   runtime -->|"Notify / Report"| usr
 ```
 
+### Deployment Modes
+
+Because `Autonomos.Core` is host- and storage-agnostic (Hexagonal Ports & Adapters), the same core runs in two deployment modes:
+
+1. **Standalone Server (Default):** Run `AutonomoServer` directly on any Linux/Windows/Docker host with HTTPS + Keycloak/OIDC auth, pluggable storage (SQLite, PostgreSQL, or `SecureStorage`), and any local or cloud LLM.
+2. **Graphene Cloud Mode (*Optional — Sync Replica & Agent Node*):** When paired with **Graphene Cloud**, the Graphene Cloud Server stays a pure encrypted sync & routing server with no agentic logic, while Autonomos runs on a dedicated **Sync Replica & Agent Node** (Graphene Sync Client + AgentBridge) in a separate geographic location — giving both automatic bidirectional file sync and off-site disaster redundancy. See [docs/sync-replica-agent-node.md](docs/sync-replica-agent-node.md) for the full write-up and diagram.
+
 ### Core Design Principles
 
 - **Zero-RAM Sleep / Wake Execution:** Idle Autonomos are not kept as running OS processes or containers. Only lightweight webhook receivers and timer/poller schedulers stay active 24/7; idle Autonomos rest on disk at `0 MB` RAM. When an event arrives, it is persisted immediately to a **Durable Event Queue** (`HTTP 200` fast ack), and a stateless worker hydrates that Autonomo into memory for the duration of a single turn.
 - **Unified Trigger Stream (Push + Cursor Poll + Timers):** Native webhooks, C# cursor-based diff pollers (which check external APIs deterministically and wake the LLM *only* when data actually changed), scheduled timers (for silence/overdue checks and periodic digests), and owner replies all enter the same `AutonomoEvent` pipeline.
-- **Two-Way Channels & Authority Isolation:** Both External Connectors and User Channels pair an inbound event producer with outbound `BaseAgentTool` capabilities, separated by an explicit trust boundary (`TrustRole.Owner` vs. `TrustRole.External`) so untrusted external comments or emails can never spoof owner instructions.
+- **Two-Way Channels & Authority Isolation:** Both External Connectors and User Channels pair an inbound event producer with outbound capabilities, separated by an explicit trust boundary (`TrustRole.Owner` vs. `TrustRole.External`) so untrusted external comments or emails can never spoof owner instructions.
 - **Stateless `IAgentRuntime` with Per-Turn Isolation:** `AutonomoServer` drives `AIOrchestrator` (`AgentHarness`) behind a decoupled `IAgentRuntime` interface (in-process by default, extractable to a standalone microservice when needed). Each turn receives an isolated execution context (scoped tools, per-request connector credentials, and model configuration) with zero cross-tenant static state.
-- **Rolling History Cushion & O(1) Event Storage:** Every raw event and action is stored individually by key in AES-256 `SecureStorage`. Instead of sending unbounded history on every turn, `AutonomoServer` maintains a compact **25-event cushion**: once 25 raw events accumulate, the oldest 20 are folded into a rolling summary (preserving `(#eventId)` references) while the newest 5 stay verbatim, paired with an on-demand `get_event(id)` lookup tool.
+- **Rolling History Cushion & Unified Activity Store:** Every chat message, raw event, and completed turn outcome is archived once in a unified chronological `IActivityStore`. Instead of sending unbounded history on every turn, the host maintains a compact **25-turn cushion** (`AutonomoMemory`): once 25 turns accumulate, the oldest 20 are folded into a rolling summary (preserving `(#eventId)` references) while the newest 5 stay verbatim, paired with an on-demand `get_event(id)` lookup tool.
 - **Loop & Burst Guardrails:** Events for the same `autonomoId` are serialized (with micro-batching when bursts arrive simultaneously), self-authored connector events are filtered out to prevent echo loops, and per-Autonomo hourly rate limits act as a circuit breaker.
-- **Swappable Auth & Transport Boundary:** A single Stage-1 authentication gate verifies either **Graphene Cloud** cryptographic sessions (`RouterServer` + `EncryptedMessaging`) or **Keycloak / OIDC** Bearer JWTs (`HTTPS` + `SSE`), passing one verified `OwnerId` into the core `AutonomoService`.
+- **Swappable Auth & Transport Boundary:** A single Stage-1 authentication gate verifies either **Keycloak / OIDC** Bearer JWTs (`HTTPS` + `SSE`) or **Graphene Cloud** cryptographic sessions (`RouterServer` + `EncryptedMessaging`), passing one verified `OwnerId` into the core `IAutonomoService`.
